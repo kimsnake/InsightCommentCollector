@@ -49,10 +49,10 @@ async function api(endpoint,params,key) {
     if (response.ok) return body;
     const reason=body?.error?.errors?.[0]?.reason||"";
     const msg=body?.error?.message||response.statusText;
-    if ([429,500,502,503,504].includes(response.status) && !["quotaExceeded","dailyLimitExceeded"].includes(reason) && retry<3) {
+    if (([429,500,502,503,504].includes(response.status)||reason==="processingFailure") && !["quotaExceeded","dailyLimitExceeded"].includes(reason) && retry<3) {
       await pause((retry+1)*1400);continue;
     }
-    throw new Error("YouTube API "+response.status+" ("+reason+"): "+msg);
+    const err=new Error("YouTube API "+endpoint+" "+response.status+" ("+reason+"): "+msg);err.reason=reason;throw err;
   }
 }
 function pause(ms) { return new Promise((resolve,reject)=>{ const t=setTimeout(resolve,ms);controller.signal.addEventListener("abort",()=>{clearTimeout(t);reject(new DOMException("Cancelled","AbortError"));},{once:true}); }); }
@@ -80,12 +80,15 @@ async function fetchReplies(parentId,key) {
 }
 async function collect(key) {
   await collectMetadata(key);
-  let page="",visited=new Set();
+  let page="",visited=new Set(), order="time", pageSize="100";
   do {
     if (controller.signal.aborted) throw new DOMException("Cancelled","AbortError");
-    const params={part:"snippet",videoId,maxResults:"100",order:"time",textFormat:"plainText"};
+    const params={part:"snippet",videoId,maxResults:pageSize,order,textFormat:"plainText"};
     if (page) params.pageToken=page;
-    const data=await api("commentThreads",params,key);
+    let data;
+    try {data=await api("commentThreads",params,key);}
+    catch(e){if(page||e.reason!=="processingFailure")throw e;order="relevance";pageSize="50";metadata.warnings.push("최신순 조회 실패: 관련성순 50개 페이지로 재시도");data=await api("commentThreads",{...params,order,maxResults:pageSize},key);}
+
     for (const item of data.items||[]) {
       const top=item.snippet?.topLevelComment;
       if (!top) continue;
@@ -111,7 +114,7 @@ function save() {
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function buttons(active) {
-  $("start").disabled=active;$("stop").disabled=!active;$("save").disabled=active||(!rows.length&&!metadata);$("saveInfo").disabled=active||!metadata;$("saveRaw").disabled=active||!metadata;
+  $("start").disabled=active;$("stop").disabled=!active;$("save").disabled=active||(!rows.length&&collectionState!=="완료");$("saveInfo").disabled=active||!metadata;$("saveRaw").disabled=active||!metadata;
 }
 $("start").addEventListener("click",async()=>{
   if(running) return;
@@ -124,7 +127,7 @@ $("start").addEventListener("click",async()=>{
     await collect(key);
     running=false;collectionState="완료";showStatus("수집 완료: "+rows.length.toLocaleString()+"개","완료");
   } catch(e) {
-    running=false;const stopped=e?.name==="AbortError";collectionState=stopped?"중단":"오류";
+    running=false;const stopped=e?.name==="AbortError";collectionState=stopped?"중단":"오류";if(metadata&&!stopped)metadata.warnings.push(errorText(e));
     showStatus(stopped?"수집 중단 — 부분 CSV 저장 가능":"오류 발생 — 부분 CSV 저장 가능",stopped?"중단":"오류");
     if(!stopped) {$("error").hidden=false;$("error").textContent=errorText(e);}
   } finally {key="";buttons(false);}
