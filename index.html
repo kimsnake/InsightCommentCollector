@@ -2,15 +2,15 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Insight Comment Collector</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<header><div class="eyebrow">INSIGHTARCHIVE · DATA COLLECTION</div><h1>YouTube 댓글 수집기</h1><p>공개된 영상 댓글과 답글을 수집하고 TunePocket 호환 CSV로 저장합니다.</p></header>
+<header><div class="eyebrow">INSIGHTARCHIVE · DATA COLLECTION</div><h1>YouTube 정보 수집기 <small>v1.1</small></h1><p>영상·채널 정보와 공개 댓글 및 답글을 수집합니다.</p></header>
 <section class="panel">
 <label for="apiKey">YouTube Data API 키</label><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="API 키를 입력하세요"><small>API 키는 저장되지 않습니다. 브라우저 네트워크 요청에 포함되므로 제한된 키만 사용하세요.</small>
 <label for="videoUrl">유튜브 주소</label><input id="videoUrl" type="url" spellcheck="false" placeholder="https://www.youtube.com/shorts/..." value="">
-<div class="actions"><button id="start">댓글 수집 시작</button><button id="stop" class="secondary" disabled>중단</button><button id="save" class="secondary" disabled>CSV 다운로드</button></div>
+<div class="actions"><button id="start">전체 정보 수집 시작</button><button id="stop" class="secondary" disabled>중단</button><button id="save" class="secondary" disabled>댓글 CSV 다운로드</button><button id="saveInfo" class="secondary" disabled>영상정보 MD</button><button id="saveRaw" class="secondary" disabled>메타데이터 JSON</button></div>
 <div class="status"><span id="message" role="status" aria-live="polite">영상 주소와 API 키를 입력하세요.</span><span id="state">대기</span></div>
 <div class="progress"><div id="progressbar"></div></div>
 <div class="stats"><article><strong id="topCount">0</strong><span>일반 댓글</span></article><article><strong id="replyCount">0</strong><span>답글</span></article><article><strong id="totalCount">0</strong><span>총 수집량</span></article><article><strong id="requestCount">0</strong><span>API 요청</span></article></div>
-<pre id="error" role="alert" hidden></pre>
+<section id="videoPreview" hidden><h2 id="videoTitle"></h2><p id="videoSummary"></p></section><pre id="error" role="alert" hidden></pre>
 </section>
 <footer>수집 범위: YouTube API에서 접근 가능한 공개 댓글. 모든 댓글·답글의 조회가 보장되지는 않습니다.<br>API 키와 댓글 파일은 서버에 업로드하지 않으며, CSV는 이 브라우저에서 생성됩니다.</footer>
-</main><script src="app.js" defer></script></body></html>
+</main><script src="app.js?v=1.1" defer></script></body></html>

@@ -25,3 +25,6 @@ GitHub Pages에서 실행되는 **YouTube 공개 댓글 수집기**. Python이�
 
 ## 개발
 정적 HTML/CSS/JavaScript. 의존성 없음. YouTube API 공식 문서: [commentThreads.list](https://developers.google.com/youtube/v3/docs/commentThreads/list) / [comments.list](https://developers.google.com/youtube/v3/docs/comments/list).
+
+## v1.1 영상 및 채널 정보
+videos.list, channels.list, videoCategories.list로 공개 메타데이터를 조회합니다. 영상정보 MD, 메타데이터 JSON, 기존 댓글 CSV를 각각 다운로드합니다. JSON은 API가 반환한 영상·채널·카테고리 리소스와 수집 상태를 보존합니다. 자막 원문과 영상 파일은 수집하지 않습니다. 일부 필드는 미공개이거나 누락될 수 있습니다. 댓글 CSV는 기존 열 순서를 유지하고 최상위 댓글의 Reply Count를 수정했습니다. 실제 API 및 브라우저 실행은 아직 검증하지 않았습니다.
